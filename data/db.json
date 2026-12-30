@@ -1,17 +1,5 @@
 {
-  "passcode": "SDA2026",
-  "activities": [
-    {
-      "id": "act-1783158774741",
-      "title": "Afbb",
-      "date": "Saturday ",
-      "location": "KACHOK BOX 9379",
-      "description": "Shnkkd",
-      "category": "Worship & Practice",
-      "image": "https://res.cloudinary.com/epd4yag0/image/upload/v1783158774/kachamba_sync/oxuamsqhjiwhk3yabwmp.jpg",
-      "mediaType": "image"
-    }
-  ],
+  "activities": [],
   "itinerary": [
     {
       "id": "iti-1",
@@ -66,17 +54,7 @@
       "notes": "Waiting final flight/logistics confirmation. Combined performance with other national Ambassador choirs."
     }
   ],
-  "inquiries": [
-    {
-      "id": "inq-1",
-      "name": "Sister Sarah Odhiambo",
-      "email": "sarah.o@yahoo.com",
-      "subject": "Inquiry about Choir Booking for Wedding",
-      "message": "Greetings in Christ. We are planning a Christian wedding on October 18th, 2026, and would love the Kachamba Chorus to minister during our ceremony. Please let us know if you are available and what the logistical requirements would be. Blessings!",
-      "date": "2026-06-08T14:22:10Z",
-      "status": "Unread"
-    }
-  ],
+  "inquiries": [],
   "music": {
     "songTitle": "Umchukue Mwanao",
     "artistName": "Kachok Ambassadors Chorus",
@@ -111,88 +89,7 @@
       "linkedin": "https://linkedin.com/company/kachamba-chorus"
     }
   ],
-  "users": [
-    {
-      "id": "BavO6GQsvgfVkYeORWWS9T4J5ft2",
-      "uid": "BavO6GQsvgfVkYeORWWS9T4J5ft2",
-      "email": "oldtimereligionministry2024@gmail.com",
-      "name": "OLDTIME RELIGION MINISTRY",
-      "voicePart": "Listener",
-      "createdAt": "2026-06-22T06:50:51.110Z"
-    },
-    {
-      "id": "Dr30sX5XsRabpv73jFnmGBSggca2",
-      "uid": "Dr30sX5XsRabpv73jFnmGBSggca2",
-      "email": "allangeorge566@gmail.com",
-      "name": "Allan George",
-      "voicePart": "Listener",
-      "createdAt": "2026-06-24T12:22:55.966Z",
-      "favorites": [
-        "iti-4"
-      ]
-    },
-    {
-      "id": "E4HTwIzUkka3FBHjefLCAg4acet2",
-      "uid": "E4HTwIzUkka3FBHjefLCAg4acet2",
-      "email": "allengior566@gmail.com",
-      "name": "Allen Gior",
-      "voicePart": "Listener",
-      "createdAt": "2026-07-05T11:03:03.892Z"
-    },
-    {
-      "id": "ESvsTWBHK3gkrNTSBSfO31cZbEB3",
-      "uid": "ESvsTWBHK3gkrNTSBSfO31cZbEB3",
-      "email": "sdakachokambassadors@gmail.com",
-      "name": "Kachok Ambassadors",
-      "voicePart": "Listener",
-      "createdAt": "2026-06-23T11:40:49.748Z"
-    },
-    {
-      "id": "OwxSZ90wwRhlCYH2ojAGMyYlxuf2",
-      "uid": "OwxSZ90wwRhlCYH2ojAGMyYlxuf2",
-      "email": "esthershaban085@gmail.com",
-      "name": "Esther Shaban",
-      "voicePart": "Listener",
-      "createdAt": "2026-06-28T08:47:35.363Z"
-    },
-    {
-      "id": "cmx3m63UnVTyr6kb7unoxiuYBFX2",
-      "uid": "cmx3m63UnVTyr6kb7unoxiuYBFX2",
-      "email": "allangeorge888@gmail.com",
-      "displayName": "Allan George",
-      "photoURL": "https://lh3.googleusercontent.com/a/ACg8ocIR_u_lQJSgBpjJa-gxCAtFCZUW0EYnyURvyqmZ73CijNDzO0Jj=s96-c",
-      "voicePart": "Listener",
-      "providerId": "email",
-      "createdAt": "2026-07-05T11:07:21.606Z",
-      "role": "member"
-    },
-    {
-      "id": "usr_sh8a5vbjq",
-      "uid": "usr_sh8a5vbjq",
-      "email": "dukeofsagam@gmail.com",
-      "displayName": "Allande George",
-      "photoURL": "https://api.dicebear.com/7.x/adventurer/svg?seed=Allande%20George",
-      "voicePart": "Listener",
-      "providerId": "email",
-      "createdAt": "2026-06-22T06:47:47.109Z",
-      "password": "SDA2026"
-    }
-  ],
-  "sessions": [
-    {
-      "id": "adm_sess_flwcye8iirg8s0w47h",
-      "token": "adm_sess_flwcye8iirg8s0w47h",
-      "expiresAt": 1782118352104,
-      "role": "admin",
-      "createdAt": "2026-06-22T06:52:32.104Z"
-    },
-    {
-      "id": "adm_sess_xxa6pi252nc0kzr3qe",
-      "token": "adm_sess_xxa6pi252nc0kzr3qe",
-      "expiresAt": 1782118947137,
-      "role": "admin",
-      "createdAt": "2026-06-22T07:02:27.137Z"
-    }
-  ],
+  "users": [],
+  "sessions": [],
   "adminEmail": "allangeorge566@gmail.com"
 }
