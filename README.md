@@ -23,7 +23,7 @@ The Kachamba Chorus website is built to connect the musical group with its fans,
 ## 🛠️ Tech Stack
 
 * **Frontend:** HTML5, CSS3, Tailwindcss JavaScript / React.js 
-* **Backend:** Node.js / Python / PHP
+* **Backend:** Node.js (Express), PostgreSQL, Firebase
 * **Hosting/Deployment:** Vercel / Render
 
 ## 👨‍💻 Meet the Developer
@@ -50,7 +50,7 @@ If you'd like to run this project locally or contribute, follow these steps:
    ```
 4. **Start the development server:**
    ```bash
-   npm start
+   npm run dev
    ```
 
 ## 📬 Contact
