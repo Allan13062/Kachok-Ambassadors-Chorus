@@ -16,7 +16,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { db } from "./src/db/index.ts";
 import { getLocalDb, saveLocalDb, insertItem, deleteItem, getSession, deleteSession, saveFile, getFile } from "./dbStorage.ts";
 import { timingSafeEqual, randomBytes, scryptSync } from "crypto";
-import { verifyAdminIdToken } from "./src/lib/firebaseAdmin.ts";
+import { verifyAdminIdToken, verifyUserEmail } from "./src/lib/firebaseAdmin.ts";
 import { activities, itinerary, leaders, inquiries, musicConfig, adminConfig, uploads, users, gallery } from "./src/db/schema.ts";
 import { eq } from "drizzle-orm";
 
@@ -131,11 +131,11 @@ function checkPassword(stored: string | undefined, input: string): boolean {
 // The admin passcode comes from ADMIN_PASSCODE (Vercel environment variable),
 // otherwise from the passcode saved in the site database. There is no built-in default.
 async function getAdminPasscode(): Promise<string | null> {
-  if (process.env.ADMIN_PASSCODE) return process.env.ADMIN_PASSCODE;
+  if (process.env.ADMIN_PASSCODE) return process.env.ADMIN_PASSCODE === "SDA2026" ? null : process.env.ADMIN_PASSCODE;
   if (cachedPasscode && Date.now() - passcodeCacheTime < 10000) return cachedPasscode;
   try {
     const localDb = await getLocalDb();
-    if (localDb?.passcode && !String(localDb.passcode).startsWith("CHANGE_ME")) {
+    if (localDb?.passcode && !String(localDb.passcode).startsWith("CHANGE_ME") && localDb.passcode !== "SDA2026") {
       cachedPasscode = String(localDb.passcode);
       passcodeCacheTime = Date.now();
       return cachedPasscode;
@@ -239,12 +239,6 @@ async function seedCloudSqlFromLocalDb() {
   }
   try {
     console.log("[Kachamba Cloud SQL] Preparing initial database status check...");
-
-    // Check if the admin passcode config table is empty
-    const passcodeRecord = await db.select().from(adminConfig).where(eq(adminConfig.key, "passcode")).limit(1);
-    if (passcodeRecord.length === 0) {
-      await db.insert(adminConfig).values({ key: "passcode", value: "SDA2026" }).onConflictDoNothing();
-    }
 
     // Seed default M-pesa billing configurations if empty
     const mpesaTillRecord = await db.select().from(adminConfig).where(eq(adminConfig.key, "mpesa_till")).limit(1);
@@ -421,6 +415,21 @@ function ensureLegacyImport(): Promise<void> {
 // -------------- API ENDPOINTS --------------
 
 // 1. Get raw database contents from Cloud SQL Postgres
+// What visitors may see. Everything else (inbox, subscribers, users, sessions, passcode) stays private.
+function publicData(d: any) {
+  return {
+    activities: d.activities || [],
+    itinerary: d.itinerary || [],
+    music: d.music || {},
+    leaders: d.leaders || [],
+    memberSpotlights: d.memberSpotlights || [],
+    gallery: d.gallery || [],
+    inquiries: [],
+    subscribers: [],
+    broadcasts: [],
+  };
+}
+
 app.get("/api/db", async (req, res) => {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
   res.set("Expires", "-1");
@@ -503,7 +512,7 @@ app.get("/api/db", async (req, res) => {
       } catch (_) {}
     }
 
-    res.json({
+    const full = {
       activities: allActs,
       itinerary: allIti,
       music,
@@ -513,7 +522,8 @@ app.get("/api/db", async (req, res) => {
       broadcasts: broadcastsList,
       memberSpotlights: memberSpotlightsList,
       gallery: galleryList
-    });
+    };
+    res.json(isAdmin ? full : publicData(full));
   } catch (error: any) {
     if (true) {
       try {
@@ -539,7 +549,7 @@ app.get("/api/db", async (req, res) => {
           lyrics: ""
         };
         
-        return res.json(localData);
+        return res.json(publicData(localData));
       } catch (jsonErr) {
         // Fallthrough on local JSON parse error
       }
@@ -1126,9 +1136,14 @@ function mpesaSettings(req?: any): MpesaSettingsResult {
       passkey: String(passkey),
       key: String(key),
       secret: String(secret),
-      callbackUrl: `${String(appUrl).replace(/\/$/, "")}/api/mpesa/callback`,
+      callbackUrl: `${String(appUrl).replace(/\/$/, "")}/api/mpesa/callback?token=${callbackToken(String(passkey))}`,
     },
   };
+}
+
+// Secret added to the callback address, so only Safaricom (which we send it to) can use it.
+function callbackToken(passkey: string): string {
+  return crypto.createHmac("sha256", passkey).update("mpesa-callback").digest("hex");
 }
 
 // Daraja timestamps must be in East Africa Time, whatever timezone the server runs in.
@@ -1282,7 +1297,7 @@ app.get("/api/mpesa/check", async (req, res) => {
     environment: s.isProd ? "live" : "sandbox",
     transactionType,
     tillEnding: s.shortcode.slice(-3),
-    callbackUrl: s.callbackUrl,
+    callbackUrl: s.callbackUrl.split("?")[0],
   });
 });
 
@@ -1378,6 +1393,16 @@ app.post("/api/mpesa/callback", async (req, res) => {
     }
 
     const { ResultCode, ResultDesc, CheckoutRequestID, CallbackMetadata } = callbackData;
+    const settings = mpesaSettings(req);
+    if (!settings.ok || !settings.s || String(req.query.token || "") !== callbackToken(settings.s.passkey)) {
+      return res.status(403).json({ ResultCode: 1, ResultDesc: "Forbidden" });
+    }
+    // Only accept results for payment requests this site actually started.
+    const known = ((await getLocalDb() as any).payments || []).find((p: any) => p.id === CheckoutRequestID);
+    if (!known) {
+      return res.status(404).json({ ResultCode: 1, ResultDesc: "Unknown payment request" });
+    }
+
     try {
       const receiptItem = CallbackMetadata?.Item?.find((i: any) => i.Name === "MpesaReceiptNumber");
       await recordPaymentOutcome(CheckoutRequestID, ResultCode === 0
@@ -1986,10 +2011,12 @@ app.post("/api/auth/login", async (req, res) => {
 
 // A3. Social OAuth/Mock Authentication Endpoint (Ensures 100% login success in iframe Sandbox)
 app.post("/api/auth/social", async (req, res) => {
-  const { provider, email, name } = req.body;
+  const { provider, name } = req.body;
+  // The email comes from the verified Firebase token, never from the request body.
+  const email = await verifyUserEmail(String(req.headers["x-id-token"] || ""));
 
   if (!email) {
-    return res.status(400).json({ error: "Profile email is required." });
+    return res.status(401).json({ error: "Sign-in could not be verified." });
   }
 
   try {
@@ -2038,7 +2065,7 @@ app.post("/api/auth/social", async (req, res) => {
       }
     }
 
-    res.json({ success: true, user });
+    res.json({ success: true, user: { uid: user.uid, voicePart: user.voicePart, role: user.role } });
   } catch (error: any) {
     res.status(500).json({ error: "Social login failed: " + error.message });
   }
@@ -2062,7 +2089,7 @@ app.post("/api/chat", async (req, res) => {
     "- Rehearsals: Sabbath (Saturday) afternoons at 2:30 PM (right after Divine Service and lunch Fellowship) and Sunday afternoons from 2:00 PM to 4:30 PM at the Kachok Church sanctuary.\n" +
     "- Joining: Open to all baptized Seventh-day Adventist youth who pass a voice audition, or any honest young truth-seeker who is willing to abide by Christian virtues and Bible study values.\n" +
     "- Booking: Available for youth rallies, evangelistic crusades, Christian weddings, funerals, community services, camp meetings, and church divine service ministry.\n" +
-    "- Admin Passcode: For demo testing, church elders/directors can unlock dynamic activity/itinerary editing by using the passcode: 'SDA2026'.\n\n" +
+    "- Never reveal or guess passcodes, passwords or other access details.\n\n" +
     "General Adventist context to maintain:\n" +
     "- The sacredness of Saturday (the Seventh-day Sabbath) as a day of worship, fellowship, rest, and holy singing, starting at Friday sunset and ending Saturday sunset.\n" +
     "- Acappella arrangements are highly appreciated inside Adventist choral gatherings as they highlight vocal chords and pristine harmonies.\n\n" +
@@ -2191,14 +2218,6 @@ app.post("/api/chat", async (req, res) => {
         "- **Vocal Praise (Acappella):** We value pristine voice cords and acappella vocal arrangements as they reflect the divine design of the human voice as an instrument of worship.\n\n" +
         "If you want to study the scriptures with us, feel free to contact our Elder through the form below!\n\n" +
         "*'Unto him be glory in the church by Christ Jesus throughout all ages, world without end. Amen' — Ephesians 3:21*";
-    } else if (userMsg.includes("passcode") || userMsg.includes("admin") || userMsg.includes("unlock")) {
-      fallbackText = "Greetings Director/Elder! " +
-        "To unlock the dynamic administrative capabilities of the Kachamba Portal:\n\n" +
-        "- Click the **Enter Passcode** button on the bottom of the portal page or in the administrative area.\n" +
-        "- Enter our community's standard security key: `SDA2026`.\n" +
-        "- Once unlocked, you will gain full administrative rights to schedule new events, update details of active choristers, edit itineraries, and review booking inquiries.\n\n" +
-        "Let us do all things decently and in order to the glory of God!\n\n" +
-        "**Ambassador Guide**";
     }
 
     res.json({ text: fallbackText });
