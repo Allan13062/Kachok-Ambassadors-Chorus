@@ -106,7 +106,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
         await fetch("/api/auth/social", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "x-id-token": (await auth.currentUser?.getIdToken()) || ""
           },
           body: JSON.stringify({
             provider: "email",
@@ -180,7 +181,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, theme }: Aut
             const syncRes = await fetch("/api/auth/social", {
               method: "POST",
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "x-id-token": (await auth.currentUser?.getIdToken()) || ""
               },
               body: JSON.stringify({
                 provider: "google",
