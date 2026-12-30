@@ -87,13 +87,7 @@ export default function Header({
         scrolled || mobileOpen ? "glass-nav" : "glass-nav-transparent"
       }`}
     >
-      <div className="brand-bar" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
         {/* Wordmark */}
         <button
           type="button"
@@ -124,15 +118,15 @@ export default function Header({
                 type="button"
                 onClick={() => scrollTo(id)}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors ${
-                  active ? "text-[color:var(--hue-primary)]" : "text-white/60 hover:text-white"
+                className={`relative px-3 py-2 text-sm font-medium transition-colors ${
+                  active ? "text-[color:var(--hue-primary)]" : "text-white/80 hover:text-white"
                 }`}
               >
                 {label}
                 {active && (
                   <motion.span
                     layoutId="nav-dot"
-                    className="absolute -bottom-[3px] left-1/2 h-1 w-5 -translate-x-1/2 rounded-full"
+                    className="absolute inset-x-3 -bottom-px h-0.5"
                     style={{ background: "var(--fill-primary)" }}
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
@@ -159,7 +153,6 @@ export default function Header({
             className="btn-solid fill-accent !px-4 !py-2.5 !text-[13px]"
           >
             Book us
-            <ArrowUpRight className="h-4 w-4" />
           </button>
 
           <button
@@ -195,7 +188,7 @@ export default function Header({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-slate-950 px-6 pb-10 pt-4 xl:hidden"
+            className="fixed inset-x-0 bottom-0 top-[72px] overflow-y-auto bg-slate-950 px-6 pb-10 pt-4 xl:hidden"
           >
             <ul className="divide-y divide-white/10">
               {navItems.map(([label, id], i) => (
