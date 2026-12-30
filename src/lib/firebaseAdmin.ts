@@ -192,3 +192,21 @@ export async function verifyAdminIdToken(idToken: string): Promise<boolean> {
 
   return false;
 }
+
+// Returns the email of a genuine Firebase ID token, or null.
+export async function verifyUserEmail(idToken: string): Promise<string | null> {
+  if (!idToken) return null;
+  const auth = getAdminAuth();
+  if (auth) {
+    try {
+      return (await auth.verifyIdToken(idToken)).email || null;
+    } catch {
+      // fall through to the public-key check
+    }
+  }
+  try {
+    return (await verifyFirebaseTokenWithPublicKeys(idToken))?.email || null;
+  } catch {
+    return null;
+  }
+}
